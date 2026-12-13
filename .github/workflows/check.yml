@@ -1,0 +1,70 @@
+# The cask on GitHub's Macs, Apple silicon (macos-15) and Intel (macos-15-intel): style and
+# audit, then brew install, nami and a package it installs, brew reinstall (the package stays),
+# brew uninstall (nami is gone).
+name: Check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nami:
+    name: nami (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    env:
+      HOMEBREW_NO_ANALYTICS: "1"
+      HOMEBREW_NO_ENV_HINTS: "1"
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Tap this checkout
+        run: |
+          brew update --quiet
+          tap="$(brew --repository)/Library/Taps/shiolabs/homebrew-tap"
+          rm -rf "$tap"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew trust --cask shiolabs/tap/nami
+
+      - name: Style and audit
+        run: |
+          brew style --cask shiolabs/tap/nami
+          brew audit --cask --strict --online shiolabs/tap/nami
+
+      - name: brew install
+        run: brew install --cask shiolabs/tap/nami
+
+      - name: nami, its app, a package
+        run: |
+          version=$(sed -n 's/^  version "\(.*\)"$/\1/p' Casks/nami.rb)
+          nami=$(zsh -ic 'command -v nami')
+          echo "nami: $nami"
+          "$nami" --version | grep -F "$version"
+          id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' /Applications/nami.app/Contents/Info.plist)
+          [ "$id" = dev.namios.nami ] || { echo "/Applications/nami.app is $id, not nami's"; exit 1; }
+          zsh -ic 'nami install hello'
+          zsh -ic 'hello'
+
+      - name: brew reinstall keeps what nami installed
+        run: |
+          brew reinstall --cask shiolabs/tap/nami
+          zsh -ic 'nami --version && hello'
+          [ -d /Applications/nami.app ] || { echo "no /Applications/nami.app"; exit 1; }
+
+      - name: brew uninstall
+        run: |
+          brew uninstall --cask nami
+          gone() { if [ -e "$1" ] || [ -L "$1" ]; then echo "$1 is still there"; exit 1; fi; }
+          gone /nix/var/nami
+          gone /Applications/nami.app
+          gone /usr/local/bin/nami
+          gone /etc/paths.d/nami
+          if brew list --cask nami >/dev/null 2>&1; then echo "brew still lists nami"; exit 1; fi
+          if zsh -ic 'command -v nami'; then echo "nami is still on PATH"; exit 1; fi
