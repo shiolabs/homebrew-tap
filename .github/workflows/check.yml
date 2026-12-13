@@ -1,5 +1,5 @@
 # The cask on GitHub's Macs, Apple silicon (macos-15) and Intel (macos-15-intel): style and
-# audit, then brew install, nami and a package it installs, brew reinstall (the package stays),
+# audit, then brew install, nami and a package it installs, brew reinstall (nami again; nami apply brings the package back),
 # brew uninstall (nami is gone).
 name: Check
 
@@ -52,10 +52,10 @@ jobs:
           zsh -ic 'nami install hello'
           zsh -ic 'hello'
 
-      - name: brew reinstall keeps what nami installed
+      - name: brew reinstall installs nami again, and nami apply the package
         run: |
           brew reinstall --cask shiolabs/tap/nami
-          zsh -ic 'nami --version && hello'
+          zsh -ic 'nami --version && nami apply && hello'
           [ -d /Applications/nami.app ] || { echo "no /Applications/nami.app"; exit 1; }
 
       - name: brew uninstall

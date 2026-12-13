@@ -37,19 +37,11 @@ cask "nami" do
     sudo:       true,
   }
 
-  # brew upgrade and brew reinstall uninstall the old version first, then the new version's
-  # setup.sh installs over nami: nami and everything installed with it stay then. Only brew
-  # uninstall runs nami's uninstaller (what sudo nami self-uninstall runs).
+  # nami's uninstaller, what sudo nami self-uninstall runs. (brew reinstall and brew upgrade
+  # --greedy run it too: Homebrew keeps this as it was at install, so it can't tell them apart.)
   uninstall script: {
               executable: "/bin/sh",
-              args:       [
-                "-c",
-                if Homebrew.running_command == "uninstall"
-                  "[ ! -e /nix/var/nami/uninstall.sh ] || exec /bin/sh /nix/var/nami/uninstall.sh"
-                else
-                  "true"
-                end,
-              ],
+              args:       ["-c", "[ ! -e /nix/var/nami/uninstall.sh ] || exec /bin/sh /nix/var/nami/uninstall.sh"],
               sudo:       true,
             },
             delete: "/Applications/nami.app"

@@ -19,7 +19,7 @@ Open a new terminal, then try `nami install ripgrep`.
 
 nami updates itself once a day. `brew upgrade` leaves it alone.
 
-`brew upgrade --greedy` and `brew reinstall --cask nami` install the tap's release over the nami you have. Your apps and tools stay.
+`brew upgrade --greedy` and `brew reinstall --cask nami` uninstall nami, with every app and tool installed with it, then install it again. Your nami files stay: `nami apply` installs your apps again. To update nami now, run `sudo nami self-update`.
 
 ## Uninstall
 
