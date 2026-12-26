@@ -2,9 +2,9 @@
 cask "nami" do
   arch arm: "aarch64", intel: "x86_64"
 
-  version "0.41.0"
-  sha256 arm:   "02ba54a9b9af1f526d9243e439da9069a3232f7e500f09a84b242aaea84ae2e2",
-         intel: "eb6ed854fe05ce115a4aa27fcddc18f78962ed2c776be0804b78872fe23c8d6c"
+  version "0.41.1"
+  sha256 arm:   "767dfc1460327c78dc04095a087005f5ef0685cc85da270d7a5532361134df8c",
+         intel: "065cfc1ee37a8170ab7863f2c5b84dbdf17441599e7c63a2f5db828ef80a58f5"
 
   url "https://namios.dev/releases/#{version}/nami-#{version}-#{arch}-darwin.tar.gz"
   name "nami"
